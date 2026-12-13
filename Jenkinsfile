@@ -5,32 +5,38 @@ pipeline {
     stages {
         stage('Build') {
             steps {
-                echo 'Building the website...'
-                echo 'Website build completed!'
+                echo 'Building Docker image...'
+                bat 'docker build -t my-devops-website .'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Testing the website...'
-                echo 'Website test completed!'
+                echo 'Testing Docker image...'
+                bat 'docker image inspect my-devops-website'
             }
         }
 
         stage('Deploy') {
             steps {
-                echo 'Deploying the website...'
-                echo 'Website deployed successfully!'
+                echo 'Deploying website...'
+
+                script {
+                    bat(returnStatus: true,
+                        script: 'docker rm -f my-website')
+
+                    bat 'docker run -d --name my-website -p 8082:80 my-devops-website'
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'Congratulations! CI/CD Pipeline Successful!'
+            echo 'Docker CI/CD Pipeline completed successfully!'
         }
         failure {
-            echo 'Pipeline Failed!'
+            echo 'Pipeline failed!'
         }
     }
 }
