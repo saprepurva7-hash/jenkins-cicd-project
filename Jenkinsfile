@@ -20,12 +20,11 @@ pipeline {
         stage('Deploy') {
             steps {
                 echo 'Deploying website...'
-
                 script {
                     bat(returnStatus: true,
                         script: 'docker rm -f my-website')
 
-                    bat 'docker run -d --name my-website -p 8082:80 my-devops-website'
+                    bat 'docker run -d -p 8082:80 --name my-website my-devops-website'
                 }
             }
         }
